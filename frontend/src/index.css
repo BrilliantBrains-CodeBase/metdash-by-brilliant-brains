@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* OSN-style executive BI dark theme — OKLCH tokens */
+@theme {
+  --color-bg: oklch(16% 0.02 265);
+  --color-surface: oklch(21% 0.025 265);
+  --color-surface-2: oklch(24% 0.025 265);
+  --color-popover: oklch(19% 0.025 265);
+  --color-border: oklch(30% 0.03 265 / 0.6);
+
+  --color-text: oklch(97% 0.01 255);
+  --color-muted: oklch(68% 0.03 260);
+
+  --color-teal: oklch(78% 0.18 165);
+  --color-violet: oklch(68% 0.19 300);
+  --color-negative: oklch(68% 0.22 25);
+  --color-amber: oklch(82% 0.17 85);
+
+  /* 5-color chart palette */
+  --color-c1: oklch(78% 0.18 165);
+  --color-c2: oklch(72% 0.18 250);
+  --color-c3: oklch(75% 0.2 320);
+  --color-c4: oklch(82% 0.17 85);
+  --color-c5: oklch(70% 0.19 20);
+
+  --radius-card: 14px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Light theme — token overrides only; every component reads these variables.
+   Accents/chart colors are deepened so text and fills keep AA contrast on
+   white (bright dark-mode values wash out on light backgrounds). */
+:root[data-theme="light"] {
+  --color-bg: oklch(97.5% 0.006 255);
+  --color-surface: oklch(100% 0 0);
+  --color-surface-2: oklch(95% 0.008 255);
+  --color-popover: oklch(100% 0 0);
+  --color-border: oklch(89% 0.012 255);
+
+  --color-text: oklch(28% 0.02 265);
+  --color-muted: oklch(48% 0.02 260);
+
+  --color-teal: oklch(52% 0.13 165);
+  --color-violet: oklch(52% 0.19 300);
+  --color-negative: oklch(55% 0.2 25);
+  --color-amber: oklch(60% 0.13 75);
+
+  --color-c1: oklch(55% 0.14 165);
+  --color-c2: oklch(55% 0.17 255);
+  --color-c3: oklch(58% 0.2 320);
+  --color-c4: oklch(64% 0.15 82);
+  --color-c5: oklch(58% 0.19 25);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(35% 0.03 265);
+  border-radius: 6px;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: oklch(80% 0.01 260);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Softer card shadows in light mode (the /20 black shadow reads heavy on white) */
+:root[data-theme="light"] .shadow-lg {
+  --tw-shadow-color: oklch(60% 0.02 260 / 0.12);
+  box-shadow:
+    0 4px 12px oklch(50% 0.02 260 / 0.08),
+    0 1px 3px oklch(50% 0.02 260 / 0.06);
+}
+
+/* Keyboard focus visibility (accessibility) — visible ring, never removed */
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Pointer affordance + consistent, on-brand hover motion */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+button,
+a {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease;
+}
+
+/* Respect the user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

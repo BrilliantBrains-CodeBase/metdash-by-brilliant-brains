@@ -1,0 +1,23 @@
+{
+  products {
+    edges {
+      node {
+        id
+        title
+        status
+        productType
+        vendor
+        featuredImage { url }
+        variants {
+          edges {
+            node {
+              id
+              title
+              sku
+            }
+          }
+        }
+      }
+    }
+  }
+}

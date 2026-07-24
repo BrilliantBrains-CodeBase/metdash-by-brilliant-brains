@@ -1,0 +1,36 @@
+{
+  orders {
+    edges {
+      node {
+        id
+        name
+        createdAt
+        updatedAt
+        displayFinancialStatus
+        currentTotalPriceSet { shopMoney { amount currencyCode } }
+        totalPriceSet { shopMoney { amount } }
+        subtotalPriceSet { shopMoney { amount } }
+        totalDiscountsSet { shopMoney { amount } }
+        totalTaxSet { shopMoney { amount } }
+        totalRefundedSet { shopMoney { amount } }
+        totalShippingPriceSet { shopMoney { amount } }
+        customer { id numberOfOrders }
+        shippingAddress { city province provinceCode country countryCodeV2 }
+        lineItems {
+          edges {
+            node {
+              quantity
+              sku
+              title
+              variantTitle
+              originalTotalSet { shopMoney { amount } }
+              totalDiscountSet { shopMoney { amount } }
+              variant { id title }
+              product { id title }
+            }
+          }
+        }
+      }
+    }
+  }
+}
