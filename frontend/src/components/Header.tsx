@@ -1,15 +1,15 @@
-import type { Client, LastSync, Period } from "../lib/api";
+import type { LastSync, Period } from "../lib/api";
 import { PeriodSelector } from "./PeriodSelector";
 import { ThemeToggle } from "./ThemeToggle";
+import { BrandSwitcher } from "./BrandSwitcher";
+import { UserMenu } from "./UserMenu";
 import { Icon } from "./ui/Icon";
 
 export function Header({
-  client,
   lastSync,
   period,
   onPeriodChange,
 }: {
-  client?: Client;
   lastSync?: LastSync;
   period: Period;
   onPeriodChange: (p: Period) => void;
@@ -22,9 +22,7 @@ export function Header({
             <Icon name="chart" size={20} />
           </div>
           <div>
-            <div className="text-lg font-semibold text-text">
-              {client?.name ?? "Performance"}
-            </div>
+            <BrandSwitcher />
             <div className="text-xs text-muted">
               Executive Business Intelligence
             </div>
@@ -40,6 +38,7 @@ export function Header({
           )}
           <PeriodSelector value={period} onChange={onPeriodChange} />
           <ThemeToggle />
+          <UserMenu />
         </div>
       </div>
     </header>

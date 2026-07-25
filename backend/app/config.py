@@ -34,6 +34,17 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     insights_model: str = "claude-sonnet-5"
 
+    # Auth / sessions
+    session_ttl_days: int = 30          # absolute session lifetime
+    session_idle_days: int = 7          # sliding idle timeout
+    cookie_secure: bool = False         # set true behind HTTPS in production
+    login_max_attempts: int = 5         # failures before lockout
+    login_lockout_minutes: int = 15
+
+    # First-run super admin (created only if the users collection is empty)
+    bootstrap_admin_email: str = ""
+    bootstrap_admin_password: str = ""
+
     # CORS
     cors_origins: str = "http://localhost:5173"
 

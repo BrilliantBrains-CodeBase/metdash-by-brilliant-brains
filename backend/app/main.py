@@ -5,8 +5,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import db
+from .auth import bootstrap
 from .config import get_settings
-from .routers import admin, metrics
+from .routers import admin, audit, auth, brands, metrics, roles, users
 from .sync.scheduler import shutdown_scheduler, start_scheduler
 
 logging.basicConfig(level=logging.INFO)
@@ -18,6 +19,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     await db.connect()
     logger.info("Connected to MongoDB")
+    await bootstrap.run(db.get_db(), settings)
     scheduler = None
     if settings.shopify_access_token:
         scheduler = start_scheduler(settings)
@@ -39,8 +41,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(metrics.router)
 app.include_router(admin.router)
+app.include_router(users.router)
+app.include_router(roles.router)
+app.include_router(brands.router)
+app.include_router(audit.router)
 
 
 @app.get("/health")

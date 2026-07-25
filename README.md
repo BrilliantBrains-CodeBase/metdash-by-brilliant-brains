@@ -1,7 +1,9 @@
 # SaaS Analytics Dashboard — Phase 1
 
-Client-facing Shopify analytics dashboard (single client, no auth) with a dark
-"executive BI" theme. FastAPI + MongoDB backend, Vite/React/TS frontend.
+Agency-style Shopify analytics dashboard with role-based access control and a
+dark "executive BI" theme. FastAPI + MongoDB backend, Vite/React/TS frontend.
+Agency staff (Super Admin, Admin) see every brand; client-side users (Brand
+Manager, Analyst, Viewer) see only the brands they're granted.
 
 - **Backend** sources headline metrics from **ShopifyQL** (Shopify's own
   analytics engine — matches the Shopify Analytics reports exactly), keeps raw
@@ -46,7 +48,20 @@ uvicorn app.main:app --port 8000
 
 Key `.env` values: `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_ACCESS_TOKEN` (custom app,
 scopes `read_orders` + `read_products`), `MONGODB_URI`, `STORE_TIMEZONE`,
-`ANTHROPIC_API_KEY` (for AI Insights), `CLIENT_ID` / `CLIENT_NAME`.
+`ANTHROPIC_API_KEY` (for AI Insights), `CLIENT_ID` / `CLIENT_NAME`, and
+`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` (min 12 chars).
+
+### First login (auth bootstrap)
+
+On first startup, if the `users` collection is empty and the two bootstrap
+values are set, a **Super Admin** is created with `must_change_password=true`.
+Log in at the frontend, set a new password, then invite the rest of the team
+from **Settings → Users** (no email service is wired yet, so you copy the
+one-time invite link and send it yourself). Roles, from most to least
+privileged: `super_admin`, `admin`, `brand_manager`, `analyst`, `viewer`. The
+permission matrix lives in `app/auth/permissions.py` (the single source of
+truth); the frontend mirror in `frontend/src/lib/permissions.ts` only decides
+what to render.
 
 ### First data load
 
@@ -74,11 +89,32 @@ npm run dev                   # http://localhost:5173  (proxies /api → :8000)
 
 ## API surface
 
-All `GET /api/...`, period = `yesterday|7d|30d|90d|all`:
+Every `/api/*` endpoint (except `POST /api/auth/login` and
+`POST /api/auth/accept-invite`) requires an authenticated session cookie; data
+routes also take `?brand=<client_id>` (defaults to the caller's brand) and are
+authorized by `brand_scope`.
+
+Metrics — `GET /api/...`, period = `yesterday|7d|30d|90d|all`:
 `/metrics/summary`, `/sales-breakdown`, `/customers`, `/products`,
 `/products/table`, `/variants`, `/geo?by=state|city`, `/geo/product-city`,
 `/returns`, `/funnel`, `/sessions?by=location|referrer|landing_page`,
 `/orders-by-hour`, `/insights`, `/meta/last-sync`, `/meta/client`.
+
+Auth & admin: `/api/auth/{login,logout,me,change-password,accept-invite}`,
+`/api/users` + `/api/invitations` (CRUD), `/api/brands` (list/create/update),
+`/api/audit`, `/api/admin/sync` + `/api/admin/sync-runs`.
+
+## Tests
+
+```bash
+cd backend && source .venv/bin/activate
+python -m pytest            # needs a local MongoDB; uses a throwaway test DB
+```
+
+The suite is the RBAC regression net: the permission matrix (role × endpoint),
+cross-brand isolation on every metric endpoint, a deny-by-default check that no
+`/api` route ships without a guard, plus escalation and session-revocation
+tests.
 
 ## Not yet wired
 
@@ -88,7 +124,12 @@ All `GET /api/...`, period = `yesterday|7d|30d|90d|all`:
 
 ## Future scope (schema already supports it)
 
-Multi-client + multi-source (every document carries `client_id` + `source`),
-auth, and blended ad metrics (MER, CAC, pacing) — the per-source daily rollup
-shape makes these additive, not a migration. See the approved plan in
-`~/.claude/plans/`.
+Multi-source blended ad metrics (MER, CAC, pacing) — every document carries
+`client_id` + `source`, so the per-source daily rollup shape makes these
+additive, not a migration.
+
+Auth follow-ons (documented in the approved plan under `~/.claude/plans/`):
+**per-brand Shopify credentials + multi-brand sync** (today `run_sync` and the
+scheduler still use one token from settings, so a newly created brand can be
+managed but not yet synced), and **scoped API keys / service accounts** so n8n
+and cron stop needing a human login.

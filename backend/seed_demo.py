@@ -2,6 +2,11 @@
 recompute rollups, and record a successful sync_run — so the dashboard can be
 demoed without a live Shopify connection.
 
+⚠️  DESTRUCTIVE: this DELETES all orders/products/daily_sessions/insights for the
+configured CLIENT_ID and replaces them with demo data. Do NOT run it against a
+database holding real Shopify data. To create login users without touching any
+data, use `seed_users.py` instead.
+
 Usage:  python seed_demo.py         (uses .env / env vars for DB + client)
 """
 
@@ -160,13 +165,17 @@ async def main() -> None:
         {"client_id": cid},
         {"$setOnInsert": {"client_id": cid, "name": settings.client_name,
                           "timezone": tz, "currency": settings.store_currency,
-                          "sources": ["shopify"], "targets": {}}},
+                          "sources": ["shopify"], "targets": {}, "status": "active",
+                          "created_at": now}},
         upsert=True,
     )
 
     print(f"Seeded: {len(orders)} orders, {len(products)} products, "
           f"{len(sessions)} session-days")
     print("Rollups:", summary)
+    print("NOTE: this REPLACES all order/product/session data for "
+          f"client '{cid}'. To seed only login users (no data), use "
+          "seed_users.py instead.")
     await dbmod.close()
 
 

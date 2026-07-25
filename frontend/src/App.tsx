@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useMeta, type Client, type LastSync, type Period, type Summary, useMetric } from "./lib/api";
+import { useMeta, type LastSync, type Period, type Summary, useMetric } from "./lib/api";
+import { useBrand } from "./lib/brand";
 import { Header } from "./components/Header";
 import { SourceTabs } from "./components/SourceTabs";
 import { Hero } from "./components/Hero";
@@ -20,14 +21,13 @@ import {
 
 export default function App() {
   const [period, setPeriod] = useState<Period>("30d");
-  const { data: client } = useMeta<Client>("/meta/client");
+  const { selected } = useBrand();
   const { data: lastSync } = useMeta<LastSync>("/meta/last-sync");
   const { data: summary } = useMetric<Summary>("/metrics/summary", period);
 
   return (
     <div className="min-h-screen">
       <Header
-        client={client}
         lastSync={lastSync}
         period={period}
         onPeriodChange={setPeriod}
@@ -52,7 +52,7 @@ export default function App() {
         <OrdersByHourChart period={period} />
 
         <footer className="mt-12 border-t border-border pt-6 text-center text-xs text-muted">
-          Built from Shopify data · {client?.name ?? ""} · Data as of{" "}
+          Built from Shopify data · {selected?.name ?? ""} · Data as of{" "}
           {lastSync?.as_of ?? "—"}
         </footer>
       </main>

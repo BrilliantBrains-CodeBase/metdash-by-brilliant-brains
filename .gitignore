@@ -13,3 +13,4 @@ frontend/dist/
 *.log
 .playwright-mcp/
 dashboard-*.png
+n8n-setup.md

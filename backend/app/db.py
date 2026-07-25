@@ -87,3 +87,22 @@ async def _ensure_indexes(db: AsyncIOMotorDatabase) -> None:
     )
 
     await db.sync_runs.create_index([("client_id", 1), ("started_at", -1)])
+
+    # --- Auth / RBAC collections ---
+    await db.roles.create_index("key", unique=True)
+
+    await db.users.create_index("email", unique=True)
+    await db.users.create_index("role")
+
+    await db.sessions.create_index("sid_hash", unique=True)
+    await db.sessions.create_index("user_id")
+    # TTL: Mongo reaps sessions once expires_at passes.
+    await db.sessions.create_index("expires_at", expireAfterSeconds=0)
+
+    await db.invitations.create_index("token_hash", unique=True)
+    await db.invitations.create_index("email")
+    await db.invitations.create_index("expires_at", expireAfterSeconds=0)
+
+    await db.audit_logs.create_index([("at", -1)])
+    await db.audit_logs.create_index([("brand_id", 1), ("at", -1)])
+    await db.audit_logs.create_index([("actor_user_id", 1), ("at", -1)])
